@@ -1,0 +1,16 @@
+import Link from 'next/link';
+import {Asterisk,ChevronDown,LogOut} from 'lucide-react';
+import {dict} from '@/lib/i18n';
+import {canOpenDesk,type Locale,type Role} from '@/lib/domain';
+import {signOut} from '@/lib/actions';
+export function Brand({href}:{href:string}){return <Link href={href} className="flex shrink-0 items-center gap-2.5 text-[19px] font-bold tracking-tight text-white"><span className="grid h-9 w-9 place-items-center rounded-lg bg-lime text-ink"><Asterisk size={28} strokeWidth={3}/></span><span>employee<span className="text-lime">hub.</span></span></Link>}
+export function Shell({locale,base,company,name,role,active,localePath,preview=false,children}:{locale:Locale;base:string;company?:string;name?:string;role?:Role;active?:string;localePath?:string;preview?:boolean;children:React.ReactNode}){
+ const t=dict(locale),other=locale==='en'?'ru':'en';
+ const nav=preview?[['',t.home],['services',t.services],['knowledge',t.knowledge]]:[['',t.home],['knowledge',t.knowledge],['onboarding',t.onboarding],['services',t.services],['requests',t.requests],...(role&&canOpenDesk(role)?[['desk',t.desk]]:[])];
+ const current=active||'',destination=(localePath||base+(current?'/'+current:'')).replace('/'+locale,'/'+other);
+ return <><header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 bg-ink px-4 py-3 text-white md:px-9 lg:gap-6">
+ <Brand href={base}/><nav aria-label={t.portal} className="order-3 flex min-w-0 flex-[1_0_100%] gap-1 overflow-x-auto lg:order-none lg:flex-[1_1_auto]">{nav.map(([path,label])=><Link key={path} href={base+(path?'/'+path:'')} className={'rounded-md px-3 py-2 text-sm whitespace-nowrap '+(current===path?'bg-[#34362d] text-white':'text-[#caccc2] hover:bg-[#34362d] hover:text-white')}>{label}</Link>)}</nav>
+ <div className="ml-auto flex items-center gap-2"><Link aria-label={other==='ru'?'Русский':'English'} className="rounded px-2 py-2 font-semibold hover:bg-[#34362d]" href={destination}>{other.toUpperCase()}</Link>
+ {preview?<Link href={'/'+locale+'/login'} className="btn">{t.signIn}</Link>:<><Link title={t.workspaces} href={'/'+locale+'/companies'} className="flex items-center gap-2 rounded-md bg-[#303229] px-2 py-1.5"><span className="grid h-8 w-8 place-items-center rounded-full bg-lime text-xs font-bold text-ink">{(name||'EH').split(' ').map(x=>x[0]).slice(0,2).join('')}</span><span className="hidden max-w-32 truncate sm:block">{name}</span><ChevronDown size={14}/></Link><form action={signOut}><input type="hidden" name="locale" value={locale}/><button className="rounded p-2 hover:bg-[#34362d]" aria-label={t.signOut} title={t.signOut}><LogOut size={18}/></button></form></>}
+ </div></header><main className="wrap"><div className="mb-6 flex items-center justify-between gap-2 text-xs text-muted"><span>{company||t.brand} &nbsp; / &nbsp; {nav.find(n=>n[0]===current)?.[1]||t.portal}</span><span className="rounded-full border border-line px-2 py-1">{preview?t.previewLabel:role?t[role]:t.employeeMode}</span></div>{children}<footer className="mt-9 flex flex-wrap justify-between gap-2 border-t border-line pt-4 text-xs text-muted"><span>employeehub. · {t.footer}</span>{preview&&<span>{t.preview}</span>}</footer></main></>
+}

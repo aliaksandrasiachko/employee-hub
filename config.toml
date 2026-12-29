@@ -1,0 +1,12 @@
+project_id = "employee-hub"
+[api]
+enabled = true
+schemas = ["public"]
+[db]
+major_version = 15
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+enable_signup = false
+[auth.email]
+enable_signup = false

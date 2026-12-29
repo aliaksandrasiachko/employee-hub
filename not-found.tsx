@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound(){return <main className="wrap"><div className="panel max-w-lg"><h1 className="heading">Access unavailable / Доступ недоступен</h1><p className="my-4 text-muted">The page does not exist or is not available to your account.</p><Link className="btn" href="/en/companies">Return to companies</Link> <Link className="btn secondary" href="/ru/companies">К списку компаний</Link></div></main>}
